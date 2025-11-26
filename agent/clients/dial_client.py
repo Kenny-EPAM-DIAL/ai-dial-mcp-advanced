@@ -5,65 +5,70 @@ from typing import Any
 from openai import AsyncAzureOpenAI
 
 from agent.clients.custom_mcp_client import CustomMCPClient
-from agent.models.message import Message, Role
 from agent.clients.mcp_client import MCPClient
+from agent.models.message import Message, Role
 
 
 class DialClient:
-    """Handles AI model interactions and integrates with MCP client"""
+    """Thin wrapper around DIAL/OpenAI client with MCP tool integration."""
 
     def __init__(
-            self,
-            api_key: str,
-            endpoint: str,
-            tools: list[dict[str, Any]],
-            tool_name_client_map: dict[str, MCPClient | CustomMCPClient]
-    ):
+        self,
+        api_key: str,
+        endpoint: str,
+        tools: list[dict[str, Any]],
+        tool_name_client_map: dict[str, MCPClient | CustomMCPClient],
+    ) -> None:
         self.tools = tools
         self.tool_name_client_map = tool_name_client_map
         self.openai = AsyncAzureOpenAI(
             api_key=api_key,
             azure_endpoint=endpoint,
-            api_version=""
+            api_version="",  # handled by DIAL gateway
         )
 
-    def _collect_tool_calls(self, tool_deltas):
-        """Convert streaming tool call deltas to complete tool calls"""
-        tool_dict = defaultdict(lambda: {"id": None, "function": {"arguments": "", "name": None}, "type": None})
+    @staticmethod
+    def _merge_tool_deltas(tool_deltas: list[Any]) -> list[dict[str, Any]]:
+        """Reassemble streaming tool-call chunks into full tool-call objects."""
+        merged: dict[int, dict[str, Any]] = defaultdict(
+            lambda: {"id": None, "function": {"name": None, "arguments": ""}, "type": None},
+        )
 
         for delta in tool_deltas:
             idx = delta.index
-            if delta.id: tool_dict[idx]["id"] = delta.id
-            if delta.function.name: tool_dict[idx]["function"]["name"] = delta.function.name
-            if delta.function.arguments: tool_dict[idx]["function"]["arguments"] += delta.function.arguments
-            if delta.type: tool_dict[idx]["type"] = delta.type
+            entry = merged[idx]
+            if delta.id:
+                entry["id"] = delta.id
+            if delta.function.name:
+                entry["function"]["name"] = delta.function.name
+            if delta.function.arguments:
+                entry["function"]["arguments"] += delta.function.arguments
+            if delta.type:
+                entry["type"] = delta.type
 
-        return list(tool_dict.values())
+        return list(merged.values())
 
-    async def _stream_response(self, messages: list[Message]) -> Message:
-        """Stream OpenAI response and handle tool calls"""
+    async def _stream_completion(self, messages: list[Message]) -> Message:
+        """Stream assistant reply and collect any tool call instructions."""
         stream = await self.openai.chat.completions.create(
-            **{
-                "model": "gpt-4o",
-                "messages": [msg.to_dict() for msg in messages],
-                "tools": self.tools,
-                "temperature": 0.0,
-                "stream": True
-            }
+            model="gpt-4o",
+            messages=[m.to_dict() for m in messages],
+            tools=self.tools,
+            temperature=0.0,
+            stream=True,
         )
 
-        content = ""
-        tool_deltas = []
+        text_buffer = ""
+        tool_deltas: list[Any] = []
 
         print("🤖: ", end="", flush=True)
 
         async for chunk in stream:
             delta = chunk.choices[0].delta
 
-            # Stream content
             if delta.content:
                 print(delta.content, end="", flush=True)
-                content += delta.content
+                text_buffer += delta.content
 
             if delta.tool_calls:
                 tool_deltas.extend(delta.tool_calls)
@@ -71,51 +76,52 @@ class DialClient:
         print()
         return Message(
             role=Role.AI,
-            content=content,
-            tool_calls=self._collect_tool_calls(tool_deltas) if tool_deltas else []
+            content=text_buffer,
+            tool_calls=self._merge_tool_deltas(tool_deltas) if tool_deltas else [],
         )
 
     async def get_completion(self, messages: list[Message]) -> Message:
-        """Process user query with streaming and tool calling"""
-        ai_message: Message = await self._stream_response(messages)
+        """Main entrypoint: run model, execute tools if any, recurse if needed."""
+        ai_msg = await self._stream_completion(messages)
 
-        # Check if any tool calls are present and perform them
-        if ai_message.tool_calls:
-            messages.append(ai_message)
-            await self._call_tools(ai_message, messages)
-            # recursively calling agent with tool messages
+        if ai_msg.tool_calls:
+            messages.append(ai_msg)
+            await self._execute_tools(ai_msg, messages)
             return await self.get_completion(messages)
 
-        return ai_message
+        return ai_msg
 
-    async def _call_tools(self, ai_message: Message, messages: list[Message]):
-        """Execute tool calls using MCP client"""
-        for tool_call in ai_message.tool_calls:
-            tool_name = tool_call["function"]["name"]
-            tool_args = json.loads(tool_call["function"]["arguments"])
+    async def _execute_tools(self, ai_message: Message, messages: list[Message]) -> None:
+        """Execute each requested tool and append its output as a TOOL message."""
+        for call in ai_message.tool_calls or []:
+            tool_name = call["function"]["name"]
+            raw_args = call["function"]["arguments"]
 
+            try:
+                args = json.loads(raw_args) if raw_args else {}
+            except json.JSONDecodeError:
+                args = {}
             try:
                 client = self.tool_name_client_map.get(tool_name)
                 if not client:
-                    raise Exception(f"Unable to call {tool_name}. MCP client not found.")
+                    raise RuntimeError(f"Unable to call {tool_name}: MCP client not found.")
 
-                tool_result = await client.call_tool(tool_name, tool_args)
+                result = await client.call_tool(tool_name, args)
 
-                # Add tool result to history
                 messages.append(
                     Message(
                         role=Role.TOOL,
-                        content=str(tool_result),
-                        tool_call_id=tool_call["id"],
-                    )
+                        content=str(result),
+                        tool_call_id=call["id"],
+                    ),
                 )
-            except Exception as e:
-                error_msg = f"Error: {e}"
-                print(f"Error: {error_msg}")
+            except Exception as exc:
+                err = f"Error while calling {tool_name}: {exc}"
+                print(err)
                 messages.append(
                     Message(
                         role=Role.TOOL,
-                        content=error_msg,
-                        tool_call_id=tool_call["id"],
-                    )
+                        content=err,
+                        tool_call_id=call["id"],
+                    ),
                 )

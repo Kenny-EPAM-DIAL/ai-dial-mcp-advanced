@@ -1,5 +1,5 @@
-import uuid
 import asyncio
+import uuid
 
 from mcp_server.models.request import MCPRequest
 from mcp_server.models.response import MCPResponse, ErrorResponse
@@ -12,98 +12,142 @@ from mcp_server.tools.users.user_client import UserClient
 
 
 class MCPSession:
-    """Represents an MCP session with state management"""
+    """Lightweight session holder used by MCPServer."""
 
-    def __init__(self, session_id: str):
+    def __init__(self, session_id: str) -> None:
         self.session_id = session_id
-        self.ready_for_operation = False
-        self.created_at = asyncio.get_event_loop().time()
-        self.last_activity = self.created_at
+        self.ready_for_operation: bool = False
+        loop = asyncio.get_event_loop()
+        self.created_at: float = loop.time()
+        self.last_activity: float = self.created_at
 
 
 class MCPServer:
+    """Implements MCP tools/list and tools/call over a user service."""
 
-    def __init__(self):
-        self.protocol_version = "2024-11-05"
-        self.server_info = {
+    def __init__(self) -> None:
+        self.protocol_version: str = "2024-11-05"
+        self.server_info: dict[str, str] = {
             "name": "custom-ums-mcp-server",
-            "version": "1.0.0"
+            "version": "1.0.0",
         }
-
-        # Session management
         self.sessions: dict[str, MCPSession] = {}
-        self.tools = {}
+        self.tools: dict[str, object] = {}
         self._register_tools()
 
-    def _register_tools(self):
-        """Register all available tools"""
-        #TODO:
-        # 1. Crate UserClient
-        # 2. Create list of tools: GetUserByIdTool, SearchUsersTool, CreateUserTool, UpdateUserTool, DeleteUserTool
-        # 3. Iterate trough list and add them to `self.tools` dict where key is tool name and value is tool itself
-        raise NotImplementedError()
+    def _register_tools(self) -> None:
+        """Instantiate and register all UMS-related tools."""
+        user_client = UserClient()
+        tool_instances = [
+            GetUserByIdTool(user_client),
+            SearchUsersTool(user_client),
+            CreateUserTool(user_client),
+            UpdateUserTool(user_client),
+            DeleteUserTool(user_client),
+        ]
+        for tool in tool_instances:
+            self.tools[tool.name] = tool
 
-    def _validate_protocol_version(self, client_version: str) -> str:
-        """Validate and negotiate protocol version"""
-        supported_versions = ["2024-11-05"]
-        if client_version in supported_versions:
-            return client_version
-        return self.protocol_version
+    def _negotiate_protocol_version(self, client_version: str) -> str:
+        """Return supported version closest to client's request."""
+        supported_versions = {"2024-11-05"}
+        return client_version if client_version in supported_versions else self.protocol_version
 
     def get_session(self, session_id: str) -> MCPSession | None:
-        """Get an existing session"""
+        """Lookup an existing MCP session and refresh its activity timestamp."""
         session = self.sessions.get(session_id)
-        if session:
+        if session is not None:
             session.last_activity = asyncio.get_event_loop().time()
         return session
 
     def handle_initialize(self, request: MCPRequest) -> tuple[MCPResponse, str]:
-        """Handle initialization request with session creation"""
-        #TODO:
-        # 1. Create and assign to new `session_id` session ID as `str(uuid.uuid4()).replace("-", "")`
-        # 2. Create MCPSession with `session_id` and assign to `session`
-        # 3. Handle protocol version and assign to `protocol_version` variable:
-        #       `request.params.get("protocolVersion") if request.params else self.protocol_version`
-        # 4. Create MCPResponse:
-        #       - id=request.id
-        #       - result={
-        #                 "protocolVersion": protocol_version,
-        #                 "capabilities": {
-        #                     "tools": {},
-        #                     "resources": {},
-        #                     "prompts": {}
-        #                 },
-        #                 "serverInfo": self.server_info
-        #             }
-        # 5. Return created MCP response and `session_id`
-        raise NotImplementedError()
+        """Create a new session and return MCP initialize response."""
+        new_session_id = uuid.uuid4().hex
+        session = MCPSession(new_session_id)
+        self.sessions[new_session_id] = session
+
+        raw_version = request.params.get("protocolVersion") if request.params else self.protocol_version
+        protocol_version = self._negotiate_protocol_version(raw_version)
+
+        response = MCPResponse(
+            id=request.id,
+            result={
+                "protocolVersion": protocol_version,
+                "capabilities": {
+                    "tools": {"listChanged": True},
+                    "resources": None,
+                    "prompts": None,
+                },
+                "serverInfo": self.server_info,
+            },
+        )
+        return response, new_session_id
 
     def handle_tools_list(self, request: MCPRequest) -> MCPResponse:
-        """Handle tools/list request"""
-        #TODO:
-        # 1. Create `tools_list` by iterating through `self.tools.values()` and calling `to_mcp_tool()` on each tool (via comprehension)
-        # 2. Create MCPResponse:
-        #       - id=request.id
-        #       - result={"tools": tools_list}
-        # 3. Return created MCP response
+        """Return the list of registered tools in MCP format."""
+        tools_list = [tool.to_mcp_tool() for tool in self.tools.values()]
+        return MCPResponse(
+            id=request.id,
+            result={"tools": tools_list},
+        )
 
     async def handle_tools_call(self, request: MCPRequest) -> MCPResponse:
-        """Handle tools/call request with proper MCP-compliant response format"""
-        #TODO:
-        # 1. Check if `request.params` exists, if not return MCPResponse with error:
-        #       - id=request.id
-        #       - error=ErrorResponse(code=-32602, message="Missing parameters")
-        # 2. Extract `tool_name` from `request.params.get("name")` and `arguments` from `request.params.get("arguments", {})`
-        # 3. Check if `tool_name` exists, if not return MCPResponse with error:
-        #       - id=request.id
-        #       - error=ErrorResponse(code=-32602, message="Missing required parameter: name")
-        # 4. Check if `tool_name` exists in `self.tools`, if not return MCPResponse with error:
-        #       - id=request.id
-        #       - error=ErrorResponse(code=-32601, message=f"Tool '{tool_name}' not found")
-        # 5. Get `tool` from `self.tools[tool_name]`
-        # 6. Try to execute tool with arguments:
-        #       - Call `await tool.execute(arguments)` and assign result to `result_text`
-        #       - Return MCPResponse with id=request.id and result={"content": [{"type": "text", "text": result_text}]}
-        # 7. Handle exceptions by returning MCPResponse with:
-        #       - id=request.id
-        #       - result={"content": [{"type": "text", "text": f"Tool execution error: {str(tool_error)}"}], "isError": True}
+        """Execute a given tool and wrap its result in MCP content structure."""
+        if not request.params:
+            return MCPResponse(
+                id=request.id,
+                error=ErrorResponse(
+                    code=-32602,
+                    message="Missing parameters",
+                ),
+            )
+
+        tool_name = request.params.get("name")
+        arguments = request.params.get("arguments", {}) or {}
+        print(request)
+
+        if not tool_name:
+            return MCPResponse(
+                id=request.id,
+                error=ErrorResponse(
+                    code=-32602,
+                    message="Missing required parameter: name",
+                ),
+            )
+
+        tool = self.tools.get(tool_name)
+        if tool is None:
+            return MCPResponse(
+                id=request.id,
+                error=ErrorResponse(
+                    code=-32601,
+                    message=f"Tool '{tool_name}' not found",
+                ),
+            )
+
+        try:
+            result_text = await tool.execute(arguments)
+            return MCPResponse(
+                id=request.id,
+                result={
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": result_text,
+                        }
+                    ]
+                },
+            )
+        except Exception as exc:  # noqa: BLE001
+            return MCPResponse(
+                id=request.id,
+                result={
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": f"Tool execution error: {exc}",
+                        }
+                    ],
+                    "isError": True,
+                },
+            )

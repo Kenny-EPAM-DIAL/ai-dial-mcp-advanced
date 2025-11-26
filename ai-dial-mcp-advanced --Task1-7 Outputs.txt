@@ -1,0 +1,1156 @@
+Task 1:
+## Create MCP Server:
+0. Run [docker desktop with UMS](docker-compose.yml)
+1. Implement MCPServer core logic (sessions, tools, initialize, tools/list, tools/call) in mcp_server/services/mcp_server.py.
+2. Implement FastAPI MCP endpoint, headers validation, SSE streaming in mcp_server/server.py.
+
+
+Task 1 Output:
+curl http://localhost:8041/health
+{"status":"healthy","timestamp":"2025-11-26T09:50:35.147626"}((.venv) ) 
+
+## mcp-session-id: ab8fb28ccc734cc999141981fc7ac4f2
+
+- INFO:     Uvicorn running on http://0.0.0.0:8006 (Press CTRL+C to quit)
+curl -i -X POST http://localhost:8006/mcp \
+  -H "Content-Type: application/json" \       
+    "id": "2",
+    "method": "notifications/initialized",
+    "params": {}
+  }'
+HTTP/1.1 202 Accepted
+date: Wed, 26 Nov 2025 09:45:55 GMT
+server: uvicorn
+mcp-session-id: ab8fb28ccc734cc999141981fc7ac4f2
+content-length: 0
+
+curl -N -X POST http://localhost:8006/mcp \
+  -H "Content-Type: application/json" \       
+  -H "Accept: application/json, text/event-stream" \
+  -H "Mcp-Session-Id: ab8fb28ccc734cc999141981fc7ac4f2" \
+  -d '{
+    "id": "4",
+    "method": "tools/call",
+    "params": {
+      "name": "search_users",
+      "arguments": { "name": "john" }
+    }
+  }'
+data: {"jsonrpc": "2.0", "id": "4", "result": {"content": [{"type": "text", "text": "```\n  id: 92\n  name: Johnathan\n  surname: Baker\n  email: johnathan.baker837@company.com\n  phone: +1-295-500-8717x486\n  date_of_birth: 1947-05-18\n  address: {'country': 'Svalbard & Jan Mayen Islands', 'city': 'Ashleyside', 'street': '89673 Michael Fields', 'flat_house': 'House 573'}\n  gender: other\n  company: Nelson Group\n  salary: 109746.13\n  about_me: What brings meaning to my days? swimming, economics, and living as a analytical individual. I'm passionate about running and focused on make a positive impact.\n  credit_card: {'num': '3591-7751-2104-3899', 'cvv': '913', 'exp_date': '11/2030'}\n  created_at: 2025-11-26T08:07:27.992362\n```\n```\n  id: 114\n  name: John\n  surname: Gilbert\n  email: john.gilbert19@business.net\n  phone: +1-823-787-1013x565\n  date_of_birth: 1975-04-21\n  address: {'country': 'Burkina Faso', 'city': 'Drakeburgh', 'street': '267 Amanda Pike Suite 115', 'flat_house': 'House 565'}\n  gender: male\n  company: Cisneros PLC\n  salary: 55868.87\n  about_me: As someone who's curious, I find great joy in swimming and gaming. I'm fascinated by literature and my current focus is on give back to community.\n  credit_card: {'num': '4889-2707-2058-2999', 'cvv': '293', 'exp_date': '01/2029'}\n  created_at: 2025-11-26T08:07:28.085701\n```\n```\n  id: 127\n  name: John\n  surname: Smith\n  email: john.smith242@company.com\n  phone: 7742034072\n  date_of_birth: 1946-07-29\n  address: {'country': 'Brazil', 'city': 'Lake Jessicaport', 'street': '5141 Jones Street Suite 649', 'flat_house': 'Unit 9'}\n  gender: male\n  company: Black Ltd\n  salary: 165835.91\n  about_me: I'm passionate about creating experiences around writing and science. Being naturally detail-oriented, I love yoga and am focused on explore new cultures.\n  credit_card: {'num': '5004-3410-5598-7821', 'cvv': '560', 'exp_date': '12/2028'}\n  created_at: 2025-11-26T08:07:28.142425\n```\n```\n  id: 144\n  name: Johnny\n  surname: Smith\n  email: johnny.smith342@hotmail.com\n  phone: 212.502.9100\n  date_of_birth: 1974-06-10\n  address: {'country': 'Sri Lanka', 'city': 'Julieport', 'street': '512 Lane Plaza Suite 332', 'flat_house': 'Apt 113'}\n  gender: male\n  company: None\n  salary: None\n  about_me: Life's beauty lies in traveling, nature, and embracing being empathetic. I find balance through painting while working towards travel the world.\n  credit_card: {'num': '5892-4998-5303-5918', 'cvv': '420', 'exp_date': '02/2030'}\n  created_at: 2025-11-26T08:07:28.211801\n```\n```\n  id: 243\n  name: John\n  surname: Stout\n  email: john.stout480@outlook.com\n  phone: +1-692-955-5131x5658\n  date_of_birth: 1982-05-26\n  address: {'country': 'Ukraine', 'city': 'Rebeccaview', 'street': '9824 Lewis Skyway Suite 381', 'flat_house': 'House 785'}\n  gender: other\n  company: Garcia Ltd\n  salary: 132384.85\n  about_me: I believe in pursuing what makes you happy - for me, that's reading and history. My spontaneous personality shines when I'm chess or working to stay healthy and active.\n  credit_card: {'num': '4002-2259-9014-9034', 'cvv': '952', 'exp_date': '08/2027'}\n  created_at: 2025-11-26T08:07:28.696363\n```\n```\n  id: 496\n  name: John\n  surname: Richardson\n  email: john.richardson230@yahoo.com\n  phone: 3962536373\n  date_of_birth: 1968-01-05\n  address: {'country': 'Saint Kitts and Nevis', 'city': 'Eddiemouth', 'street': '88986 Wilson Radial', 'flat_house': 'House 7'}\n  gender: male\n  company: Shaw Inc\n  salary: 31324.51\n  about_me: What makes life meaningful? For me, it's traveling, art, and embracing my analytical spirit. I regularly practice cycling and am committed to build meaningful relationships.\n  credit_card: {'num': '8914-6690-4829-3294', 'cvv': '329', 'exp_date': '06/2027'}\n  created_at: 2025-11-26T08:07:29.916209\n```\n```\n  id: 512\n  name: John\n  surname: Patel\n  email: john.patel666@hotmail.com\n  phone: 645-821-5072\n  date_of_birth: 1957-03-19\n  address: {'country': 'Yemen', 'city': 'West Walter', 'street': '947 Angela Canyon Suite 191', 'flat_house': 'House 350'}\n  gender: male\n  company: None\n  salary: None\n  about_me: I find balance through running and stay curious about nature. My energetic personality leads me to reading and pursue achieve work-life balance.\n  credit_card: {'num': '7223-2113-6541-5797', 'cvv': '508', 'exp_date': '10/2028'}\n  created_at: 2025-11-26T08:07:30.012466\n```\n```\n  id: 616\n  name: John\n  surname: Brown\n  email: john.brown724@business.net\n  phone: +1-349-571-5909x92322\n  date_of_birth: 1960-06-27\n  address: {'country': 'Libyan Arab Jamahiriya', 'city': 'East Heatherbury', 'street': '1934 Heather Tunnel Apt. 290', 'flat_house': 'Unit 38'}\n  gender: male\n  company: Baker-Smith\n  salary: 35259.88\n  about_me: What drives me daily? My love for reading, curiosity about languages, and laid-back approach to life. I cherish hiking and am determined to master new skills.\n  credit_card: {'num': '9350-5649-2609-3488', 'cvv': '542', 'exp_date': '12/2030'}\n  created_at: 2025-11-26T08:07:30.540693\n```\n```\n  id: 648\n  name: John\n  surname: Mejia\n  email: john.mejia852@gmail.com\n  phone: 811.567.2995x15487\n  date_of_birth: 1984-01-31\n  address: {'country': 'Reunion', 'city': 'Wilkinsside', 'street': '51207 Tiffany Ford', 'flat_house': 'Suite 949'}\n  gender: male\n  company: None\n  salary: None\n  about_me: I'm passionate about chess and constantly exploring fitness. Being naturally detail-oriented, I make time for gaming and am dedicated to explore new cultures.\n  credit_card: {'num': '9212-0686-0554-6621', 'cvv': '234', 'exp_date': '10/2026'}\n  created_at: 2025-11-26T08:07:30.675225\n```\n```\n  id: 669\n  name: John\n  surname: Knight\n  email: john.knight157@hotmail.com\n  phone: 410-916-1212x11505\n  date_of_birth: 2001-05-27\n  address: {'country': 'Saint Helena', 'city': 'Hullport', 'street': '9884 Joshua Corner Apt. 608', 'flat_house': '#946'}\n  gender: other\n  company: Rogers-Black\n  salary: 107001.24\n  about_me: My approach to happiness includes bird watching, exploring fitness, and embracing my detail-oriented side. I regularly practice rock climbing and strive to build meaningful relationships.\n  credit_card: {'num': '1454-9313-7785-2495', 'cvv': '730', 'exp_date': '12/2030'}\n  created_at: 2025-11-26T08:07:30.792863\n```\n```\n  id: 680\n  name: John\n  surname: Webb\n  email: john.webb563@test.edu\n  phone: (202)327-5019x02121\n  date_of_birth: 1954-04-25\n  address: {'country': 'Nauru', 'city': 'South April', 'street': '175 Moran Ways Apt. 006', 'flat_house': 'Suite 981'}\n  gender: male\n  company: Moore, Cruz and Peterson\n  salary: 196950.7\n  about_me: What drives my passion? A combination of hiking, health, and being optimistic. I find joy in swimming and am committed to build meaningful relationships.\n  credit_card: {'num': '6929-7134-4322-6461', 'cvv': '299', 'exp_date': '09/2029'}\n  created_at: 2025-11-26T08:07:30.859386\n```\n```\n  id: 685\n  name: John\n  surname: Wagner\n  email: john.wagner364@test.edu\n  phone: 8968852960\n  date_of_birth: 1975-06-05\n  address: {'country': 'Poland', 'city': 'Charleneside', 'street': '91003 Watson Locks', 'flat_house': 'Unit 25'}\n  gender: other\n  company: None\n  salary: None\n  about_me: What drives me? economics and yoga! I'm naturally empathetic and spend my free time astronomy. My aspiration is to achieve work-life balance.\n  credit_card: {'num': '8241-0751-2507-1976', 'cvv': '840', 'exp_date': '09/2027'}\n  created_at: 2025-11-26T08:07:30.883891\n```\n```\n  id: 687\n  name: John\n  surname: Miller\n  email: john.miller327@outlook.com\n  phone: 001-721-319-0570\n  date_of_birth: 1948-09-10\n  address: {'country': 'Sao Tome and Principe', 'city': 'Joseberg', 'street': '45492 Daryl Lakes', 'flat_house': 'Unit 31'}\n  gender: male\n  company: Love-Bell\n  salary: 99539.32\n  about_me: I'm driven by my love for cycling and curiosity about psychology. Being naturally collaborative, I find fulfillment in swimming and strive to help others.\n  credit_card: {'num': '7128-5990-0344-1583', 'cvv': '238', 'exp_date': '03/2029'}\n  created_at: 2025-11-26T08:07:30.893733\n```\n```\n  id: 710\n  name: John\n  surname: Bush\n  email: john.bush83@hotmail.com\n  phone: 001-978-896-3289x391\n  date_of_birth: 1983-04-11\n  address: {'country': 'Canada', 'city': 'Cynthiamouth', 'street': '7012 Brianna Ford', 'flat_house': 'House 831'}\n  gender: male\n  company: None\n  salary: None\n  about_me: My passions include meditation, health, and living authentically as a laid-back individual. I love spending time knitting and am focused on continue growing personally.\n  credit_card: {'num': '2631-2097-3108-9020', 'cvv': '554', 'exp_date': '03/2027'}\n  created_at: 2025-11-26T08:07:30.992102\n```\n```\n  id: 740\n  name: John\n  surname: Taylor\n  email: john.taylor363@gmail.com\n  phone: 619.521.0552\n  date_of_birth: 1950-12-27\n  address: {'country': 'Rwanda', 'city': 'New Sarahshire', 'street': '74182 Robertson Park Apt. 027', 'flat_house': 'Unit 37'}\n  gender: other\n  company: Bowman-Carr\n  salary: 183357.57\n  about_me: What makes me tick? A combination of painting, food, and being friendly. I love spending time meditation and I'm focused on make a positive impact.\n  credit_card: {'num': '8032-7450-2270-2653', 'cvv': '597', 'exp_date': '03/2030'}\n  created_at: 2025-11-26T08:07:31.118249\n```\n```\n  id: 838\n  name: John\n  surname: Delgado\n  email: john.delgado932@business.net\n  phone: 001-431-249-8661x0649\n  date_of_birth: 1946-07-12\n  address: {'country': 'Costa Rica', 'city': 'Lake Thomas', 'street': '3411 Theresa Keys Apt. 061', 'flat_house': 'Apt 220'}\n  gender: other\n  company: Collins LLC\n  salary: 70755.83\n  about_me: I'm driven by dancing and have developed a profound interest in movies. Being independent helps me appreciate reading and remain focused on give back to community.\n  credit_card: {'num': '8755-3992-6662-4488', 'cvv': '938', 'exp_date': '08/2029'}\n  created_at: 2025-11-26T08:07:31.624323\n```\n```\n  id: 980\n  name: John\n  surname: Jones\n  email: john.jones488@gmail.com\n  phone: 001-695-300-4295x728\n  date_of_birth: 1979-05-20\n  address: {'country': 'Colombia', 'city': 'Port Rhonda', 'street': '95507 Gina Expressway Suite 394', 'flat_house': 'House 274'}\n  gender: male\n  company: Duarte Inc\n  salary: 85085.89\n  about_me: My interests include dancing, reading, yoga and I'm always eager to learn about food. I'm a curious individual who values help others. Looking forward to new adventures and experiences!\n  credit_card: {'num': '0261-2906-2628-9991', 'cvv': '943', 'exp_date': '07/2026'}\n  created_at: 2025-11-26T08:07:32.321248\n```\n```\n  id: 1008\n  name: John\n  surname: Sutton\n  email: john.sutton417@hotmail.com\n  phone: (585)221-9633\n  date_of_birth: 1946-11-13\n  address: {'country': 'Christmas Island', 'city': 'New Thomasfurt', 'street': '024 Jennifer Roads Apt. 275', 'flat_house': 'Suite 837'}\n  gender: male\n  company: Hall, Jones and Anderson\n  salary: 64327.36\n  about_me: I'm energized by running and have developed a fascination with business. Being patient helps me appreciate chess and stay focused on stay healthy and active.\n  credit_card: {'num': '6806-1732-9338-3883', 'cvv': '954', 'exp_date': '10/2026'}\n  created_at: 2025-11-26T08:17:32.446127\n```\n```\n  id: 1014\n  name: John\n  surname: Ramos\n  email: john.ramos740@test.edu\n  phone: 001-878-691-2225x13349\n  date_of_birth: 1951-09-23\n  address: {'country': 'Malaysia', 'city': 'Maynardside', 'street': '37854 Richard Skyway Suite 172', 'flat_house': 'Apt 185'}\n  gender: male\n  company: None\n  salary: None\n  about_me: What makes each day special? My passion for running, interest in history, and empathetic approach to life. I love pottery and am working towards master new skills.\n  credit_card: {'num': '2172-8720-7574-0749', 'cvv': '026', 'exp_date': '06/2027'}\n  created_at: 2025-11-26T08:22:32.441806\n```\n\n"}]}}
+
+data: [DONE]
+
+---
+
+Task 2:
+## Run MCP Server & Test with Postman:
+0. Start MCP server: `python -m mcp_server.server` or `uvicorn server:app --host 0.0.0.0 --port 8006 --reload`.
+1. Use Postman collection mcp.postman_collection.json to call init, init-notification, tools/list, tools/call.
+
+Task 2 Output:
+curl -N -X POST http://localhost:8006/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "Mcp-Session-Id: ab8fb28ccc734cc999141981fc7ac4f2" \
+  -d '{
+    "id": "3",
+    "method": "tools/list",
+    "params": {}
+  }'
+data: {"jsonrpc": "2.0", "id": "3", "result": {"tools": [{"name": "get_user_by_id", "description": "Get detailed information about a user by user ID.", "inputSchema": {"type": "object", "properties": {"id": {"type": "number", "description": "User ID."}}, "required": ["id"]}}, {"name": "search_users", "description": "Search users by optional filters: name, surname, email, gender.", "inputSchema": {"type": "object", "properties": {"name": {"type": "string", "description": "User name."}, "surname": {"type": "string", "description": "User surname."}, "email": {"type": "string", "description": "User email."}, "gender": {"type": "string", "description": "User gender.", "enum": ["male", "female"]}}, "required": []}}, {"name": "add_user", "description": "Create a new user in the User Management Service.", "inputSchema": {"$defs": {"Address": {"properties": {"country": {"title": "Country", "type": "string"}, "city": {"title": "City", "type": "string"}, "street": {"title": "Street", "type": "string"}, "flat_house": {"title": "Flat House", "type": "string"}}, "required": ["country", "city", "street", "flat_house"], "title": "Address", "type": "object"}, "CreditCard": {"properties": {"num": {"title": "Num", "type": "string"}, "cvv": {"title": "Cvv", "type": "string"}, "exp_date": {"title": "Exp Date", "type": "string"}}, "required": ["num", "cvv", "exp_date"], "title": "CreditCard", "type": "object"}}, "properties": {"name": {"title": "Name", "type": "string"}, "surname": {"title": "Surname", "type": "string"}, "email": {"title": "Email", "type": "string"}, "phone": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Phone"}, "date_of_birth": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Date Of Birth"}, "address": {"anyOf": [{"$ref": "#/$defs/Address"}, {"type": "null"}], "default": null}, "gender": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Gender"}, "company": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Company"}, "salary": {"anyOf": [{"type": "number"}, {"type": "null"}], "default": null, "title": "Salary"}, "about_me": {"title": "About Me", "type": "string"}, "credit_card": {"anyOf": [{"$ref": "#/$defs/CreditCard"}, {"type": "null"}], "default": null}}, "required": ["name", "surname", "email", "about_me"], "title": "UserCreate", "type": "object"}}, {"name": "update_user", "description": "Update existing user data in the User Management Service.", "inputSchema": {"type": "object", "properties": {"id": {"type": "number", "description": "User ID that should be updated."}, "new_info": {"$defs": {"Address": {"properties": {"country": {"title": "Country", "type": "string"}, "city": {"title": "City", "type": "string"}, "street": {"title": "Street", "type": "string"}, "flat_house": {"title": "Flat House", "type": "string"}}, "required": ["country", "city", "street", "flat_house"], "title": "Address", "type": "object"}, "CreditCard": {"properties": {"num": {"title": "Num", "type": "string"}, "cvv": {"title": "Cvv", "type": "string"}, "exp_date": {"title": "Exp Date", "type": "string"}}, "required": ["num", "cvv", "exp_date"], "title": "CreditCard", "type": "object"}, "UserCreate": {"properties": {"name": {"title": "Name", "type": "string"}, "surname": {"title": "Surname", "type": "string"}, "email": {"title": "Email", "type": "string"}, "phone": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Phone"}, "date_of_birth": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Date Of Birth"}, "address": {"anyOf": [{"$ref": "#/$defs/Address"}, {"type": "null"}], "default": null}, "gender": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Gender"}, "company": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Company"}, "salary": {"anyOf": [{"type": "number"}, {"type": "null"}], "default": null, "title": "Salary"}, "about_me": {"title": "About Me", "type": "string"}, "credit_card": {"anyOf": [{"$ref": "#/$defs/CreditCard"}, {"type": "null"}], "default": null}}, "required": ["name", "surname", "email", "about_me"], "title": "UserCreate", "type": "object"}}, "properties": {"name": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Name"}, "surname": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Surname"}, "email": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Email"}, "phone": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Phone"}, "date_of_birth": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Date Of Birth"}, "address": {"anyOf": [{"$ref": "#/$defs/Address"}, {"type": "null"}], "default": null}, "gender": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Gender"}, "company": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Company"}, "salary": {"anyOf": [{"type": "number"}, {"type": "null"}], "default": null, "title": "Salary"}, "credit_card": {"anyOf": [{"$ref": "#/$defs/UserCreate"}, {"type": "null"}], "default": null}}, "title": "UserUpdate", "type": "object"}}, "required": ["id"]}}, {"name": "delete_user", "description": "Delete a user from the User Management Service by user ID.", "inputSchema": {"type": "object", "properties": {"id": {"type": "number", "description": "User ID to delete."}}, "required": ["id"]}}]}}
+
+data: [DONE]
+
+
+---
+
+Task 3:
+## Implement base MCP Agent using MCPClient:
+0. Open agent/app.py and wire MCPClient to http://localhost:8006/mcp.
+1. Collect tools via MCPClient.get_tools() and build tools list for DialClient.
+2. Implement simple console chat loop that sends user message + tools to DialClient.
+
+
+Task 3 Output:
+python -m mcp_server.server
+INFO:     Will watch for changes in these directories: ['C:\\Users\\KennyTan\\Desktop\\Training -LnD Bench --EPAM Learn - Year 2025\\DIAL-X\\ai-dial-mcp-advanced']
+INFO:     Uvicorn running on http://0.0.0.0:8006 (Press CTRL+C to quit)
+INFO:     Started reloader process [17868] using StatReload
+INFO:     Started server process [2432]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+
+
+Task 4:
+## Add remote Fetch MCP server via CustomMCPClient:
+0. Implement CustomMCPClient (initialize, notifications/initialized, tools/list, tools/call with SSE parsing).
+1. Connect CustomMCPClient to https://remote.mcpservers.org/fetch/mcp.
+2. Merge tools from local UMS MCP and remote Fetch MCP into a single tools list for DialClient.
+
+
+Task 4 Output:
+python - << 'EOF' import asyncio from agent.clients.mcp_client import MCPClient async def main(): client = await MCPClient.create("http://localhost:8006/mcp") tools = await client.get_tools() print("Local UMS tools:") for t in tools: print(" -", t["function"]["name"]) asyncio.run(main()) EOF { "meta": null, "protocolVersion": "2024-11-05", "capabilities": { "experimental": null, "logging": null, "prompts": null, "resources": null, "tools": { "listChanged": true }, "completions": null }, "serverInfo": { "name": "custom-ums-mcp-server", "title": null, "version": "1.0.0", "websiteUrl": null, "icons": null }, "instructions": null } Local UMS tools: - get_user_by_id - search_users - add_user - update_user - delete_user
+python - << 'EOF'
+import asyncio
+from agent.clients.custom_mcp_client import CustomMCPClient
+
+async def main():
+    client = await CustomMCPClient.create("https://remote.mcpservers.org/fetch/mcp")
+    tools = await client.get_tools()
+    print("Remote Fetch MCP tools:")
+    for t in tools:
+        print(" -", t["function"]["name"])
+
+asyncio.run(main())
+EOF
+{
+  "jsonrpc": "2.0",
+  "id": "f8fbd1eb-c02b-49bb-a7eb-df403f041e59",
+  "result": {
+    "protocolVersion": "2024-11-05",
+    "capabilities": {
+      "tools": {
+    "serverInfo": {
+      "name": "mcp-fetch",
+      "version": "1.0.0"
+    }
+  }
+}
+Remote Fetch MCP tools:
+ - fetch
+Unclosed client session
+client_session: <aiohttp.client.ClientSession object at 0x00000293E356DDF0>
+
+---
+
+Task 5:
+## Integrate DialClient with all MCP tools:
+0. Create DialClient with endpoint https://ai-proxy.lab.epam.com and DIAL_API_KEY env variable set.
+1. Pass combined tools list and tool_name_client_map into DialClient.
+2. Ensure DialClient routes tool calls to correct MCP client (UMS vs fetch) based on tool name.
+
+
+Task 5 Output:
+python -m agent.app
+{
+  "meta": null,
+  "protocolVersion": "2024-11-05",
+  "capabilities": {
+    "experimental": null,
+    "logging": null,
+    "prompts": null,
+    "resources": null,
+    "tools": {
+      "listChanged": true
+    },
+    "completions": null
+  },
+  "serverInfo": {
+    "name": "custom-ums-mcp-server",
+    "title": null,
+    "version": "1.0.0",
+    "websiteUrl": null,
+    "icons": null
+  },
+  "instructions": null
+}
+{
+  "type": "function",
+  "function": {
+    "name": "get_user_by_id",
+    "description": "Provides full user information by user_id",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "description": "User ID"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  }
+}
+{
+  "type": "function",
+  "function": {
+    "name": "search_users",
+    "description": "Searches users by name, surname, email, and gender",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "User name"
+        },
+        "surname": {
+          "type": "string",
+          "description": "User surname"       
+        },
+        "email": {
+          "type": "string",
+          "description": "User email"
+        },
+        "gender": {
+          "type": "string",
+          "description": "User gender",       
+          "enum": [
+            "male",
+            "female"
+          ]
+        }
+      },
+      "required": []
+    }
+  }
+}
+{
+  "type": "function",
+  "function": {
+    "name": "add_user",
+    "description": "Adds new user into the system",
+    "parameters": {
+      "$defs": {
+        "Address": {
+          "properties": {
+            "country": {
+              "title": "Country",
+              "type": "string"
+            },
+            "city": {
+              "title": "City",
+              "type": "string"
+            },
+            "street": {
+              "title": "Street",
+              "type": "string"
+            },
+            "flat_house": {
+              "title": "Flat House",
+              "type": "string"
+            }
+          },
+          "required": [
+            "country",
+            "city",
+            "street",
+            "flat_house"
+          ],
+          "title": "Address",
+          "type": "object"
+        },
+        "CreditCard": {
+          "properties": {
+            "num": {
+              "title": "Num",
+              "type": "string"
+            },
+            "cvv": {
+              "title": "Cvv",
+              "type": "string"
+            },
+            "exp_date": {
+              "title": "Exp Date",
+              "type": "string"
+            }
+          },
+          "required": [
+            "num",
+            "cvv",
+            "exp_date"
+          ],
+          "title": "CreditCard",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "surname": {
+          "title": "Surname",
+          "type": "string"
+        },
+        "email": {
+          "title": "Email",
+          "type": "string"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phone"
+        },
+        "date_of_birth": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date Of Birth"
+        },
+        "address": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Address"       
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "gender": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gender"
+        },
+        "company": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Company"
+        },
+        "salary": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Salary"
+        },
+        "about_me": {
+          "title": "About Me",
+          "type": "string"
+        },
+        "credit_card": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CreditCard"    
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "name",
+        "surname",
+        "email",
+        "about_me"
+      ],
+      "title": "UserCreate",
+      "type": "object"
+    }
+  }
+}
+{
+  "type": "function",
+  "function": {
+    "name": "update_user",
+    "description": "Updates user info",       
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "description": "User ID that should be updated."
+        },
+        "new_info": {
+          "$defs": {
+            "Address": {
+              "properties": {
+                "country": {
+                  "title": "Country",
+                  "type": "string"
+                },
+                "city": {
+                  "title": "City",
+                  "type": "string"
+                },
+                "street": {
+                  "title": "Street",
+                  "type": "string"
+                },
+                "flat_house": {
+                  "title": "Flat House",      
+                  "type": "string"
+                }
+              },
+              "required": [
+                "country",
+                "city",
+                "street",
+                "flat_house"
+              ],
+              "title": "Address",
+              "type": "object"
+            },
+            "CreditCard": {
+              "properties": {
+                "num": {
+                  "title": "Num",
+                  "type": "string"
+                },
+                "cvv": {
+                  "title": "Cvv",
+                  "type": "string"
+                },
+                "exp_date": {
+                  "title": "Exp Date",        
+                  "type": "string"
+                }
+              },
+              "required": [
+                "num",
+                "cvv",
+                "exp_date"
+              ],
+              "title": "CreditCard",
+              "type": "object"
+            },
+            "UserCreate": {
+              "properties": {
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "surname": {
+                  "title": "Surname",
+                  "type": "string"
+                },
+                "email": {
+                  "title": "Email",
+                  "type": "string"
+                },
+                "phone": {
+                  "anyOf": [
+                    {
+                      "type": "string"        
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Phone"
+                },
+                "date_of_birth": {
+                  "anyOf": [
+                    {
+                      "type": "string"        
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Date Of Birth"    
+                },
+                "address": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Address"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "gender": {
+                  "anyOf": [
+                    {
+                      "type": "string"        
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Gender"
+                },
+                "company": {
+                  "anyOf": [
+                    {
+                      "type": "string"        
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Company"
+                },
+                "salary": {
+                  "anyOf": [
+                    {
+                      "type": "number"        
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Salary"
+                },
+                "about_me": {
+                  "title": "About Me",        
+                  "type": "string"
+                },
+                "credit_card": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/CreditCard"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                }
+              },
+              "required": [
+                "name",
+                "surname",
+                "email",
+                "about_me"
+              ],
+              "title": "UserCreate",
+              "type": "object"
+            }
+          },
+          "properties": {
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Name"
+            },
+            "surname": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Surname"
+            },
+            "email": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Email"
+            },
+            "phone": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Phone"
+            },
+            "date_of_birth": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Date Of Birth"        
+            },
+            "address": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Address"   
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "gender": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Gender"
+            },
+            "company": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Company"
+            },
+            "salary": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Salary"
+            },
+            "credit_card": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/UserCreate"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "title": "UserUpdate",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  }
+}
+{
+  "type": "function",
+  "function": {
+    "name": "delete_user",
+    "description": "Deletes user by user_id", 
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "description": "User ID"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  }
+}
+{
+  "jsonrpc": "2.0",
+  "id": "478eec0a-f8ab-41d5-90a2-5c258f86063c",
+  "result": {
+    "protocolVersion": "2024-11-05",
+    "capabilities": {
+      "tools": {
+        "listChanged": true
+      }
+    },
+    "serverInfo": {
+      "name": "mcp-fetch",
+      "version": "1.0.0"
+    }
+  }
+}
+{
+  "type": "function",
+  "function": {
+    "name": "fetch",
+    "description": "",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "max_length": {
+          "type": "number",
+          "default": 5000
+        },
+        "start_index": {
+          "type": "number",
+          "default": 0
+        },
+        "raw": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  }
+}
+MCP-based Agent is ready. Type your query or 'exit' to quit.
+
+(Insert Prompt)
+> Find all users named Arkadiy.
+🤖: 
+    Calling `search_users` with args: {'name': 'Arkadiy'}
+    ⚙️  Raw content: [TextContent(type='text',, text='\n', annotations=None, meta=None)]     
+
+🤖: I couldn't find any users named Arkadiy in the system. Let me know if you'd like me to assist with anything else!
+
+> > Get user by id 1.
+🤖: 
+    Calling `get_user_by_id` with args: {'id': 1}
+    ⚙️  Raw content: [TextContent(type='text',, text='Tool execution error: HTTP 404: {"detail":"User not found"}', annotations=None, meta=None)]
+
+🤖: It seems that there is no user with ID 1 in the system. Let me know if you need help with anything else!
+
+> > Delete user 1.
+🤖: 
+    Calling `delete_user` with args: {'id': 1}
+    ⚙️  Raw content: [TextContent(type='text',, text='Tool execution error: HTTP 404: {"detail":"User not found"}', annotations=None, meta=None)]
+
+🤖: The user with ID 1 does not exist in the system, so it cannot be deleted. Let me know if you need assistance with anything else!      
+
+> > Update user 1 email to arkadiy.new@example.com.
+🤖: 
+    Calling `update_user` with args: {'id': 1, 'new_info': {'email': 'arkadiy.new@example.com'}}
+    ⚙️  Raw content: [TextContent(type='text',, text='Tool execution error: HTTP 404: {"detail":"User not found"}', annotations=None, 🤖:
+    Calling `search_users` with args: {'name': 'Smith'}
+    ⚙️  Raw content: [TextContent(type='text', text='\n', annotations=None, meta=None)]
+
+🤖: I couldn't find any users named Smith in the system. Let me know if there's anything else I can assist you with!
+
+> > Fetch https://example.com and summarize the page.
+🤖:
+    Calling `fetch` with {'url': 'https://example.com'}
+Error while calling fetch: Connection timeout to host https://remote.mcpservers.org/fetch/mcp
+🤖: I encountered an issue while trying to fetch the page from the provided URL. It seems there was a connection timeout. You might want to check the URL or try again later. Let me know if there's anything else I can assist you with!
+
+
+---
+
+Task 6:
+## End-to-end Agent Test – UMS User Management:
+0. Ask agent things like:
+   - “Find users named Arkadiy.”
+   - “Get user by id 1.”
+   - “Update user 1 email.”
+   - “Delete user 1.”
+1. Verify results against mock user service responses.
+
+Task 6 Output:
+Run python -m agent.app
+Search for Elon Musk in the web, then insert user profile as Arkadiy Musk.
+🤖:
+    Calling `fetch` with {'url': 'https://en.wikipedia.org/wiki/Elon_Musk'}
+    ⚙️: ---
+image: https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Elon_Musk_-_54820081119_%28cropped%29.jpg/960px-Elon_Musk_-_54820081119_%28cropped%29.jpg
+title: Elon Musk - Wikipedia
+---
+
+[Jump to content](#bodyContent) 
+
+Main menu
+
+Main menu
+
+move to sidebar hide
+
+ Navigation
+
+* [Main page](/wiki/Main%5FPage "Visit the main page [z]")
+* [Contents](/wiki/Wikipedia:Contents "Guides to browsing Wikipedia")
+* [Current events](/wiki/Portal:Current%5Fevents "Articles related to current events")
+* [Random article](/wiki/Special:Random "Visit a randomly selected article [x]")
+* [About Wikipedia](/wiki/Wikipedia:About "Learn about Wikipedia and how it works")
+* [Contact us](//en.wikipedia.org/wiki/Wikipedia:Contact%5Fus "How to contact Wikipedia")
+
+ Contribute
+
+* [Help](/wiki/Help:Contents "Guidance on how to use and edit Wikipedia")
+* [Learn to edit](/wiki/Help:Introduction "Learn how to edit Wikipedia")
+* [Community portal](/wiki/Wikipedia:Community%5Fportal "The hub for editors")
+* [Recent changes](/wiki/Special:RecentChanges "A list of recent changes to Wikipedia [r]")
+* [Upload file](/wiki/Wikipedia:File%5Fupload%5Fwizard "Add images or other media for use on Wikipedia")
+* [Special pages](/wiki/Special:SpecialPages)
+
+[ ![](/static/images/icons/wikipedia.png) ![Wikipedia](/static/images/mobile/copyright/wikipedia-wordmark-en.svg) ![The Free Encyclopedia](/static/images/mobile/copyright/wikipedia-tagline-en.svg) ](/wiki/Main%5FPage)
+
+[ Search ](/wiki/Special:Search "Search Wikipedia [f]")
+
+Search
+
+Appearance
+
+* [Donate](https://donate.wikimedia.org/?wmf%5Fsource=donate&wmf%5Fmedium=sidebar&wmf%5Fcampaign=en.wikipedia.org&uselang=en)        
+* [Create account](/w/index.php?title=Special:CreateAccount&returnto=Elon+Musk "You are encouraged to create an account and log in; however, it is not mandatory")
+* [Log in](/w/index.php?title=Special:UserLogin&returnto=Elon+Musk "You're encouraged to log in; however, it's not mandatory. [o]")  
+
+Personal tools
+
+* [Donate](https://donate.wikimedia.org/?wmf%5Fsource=donate&wmf%5Fmedium=sidebar&wmf%5Fcampaign=en.wikipedia.org&uselang=en)        
+* [ Create account](/w/index.php?title=Special:CreateAccount&returnto=Elon+Musk "You are encouraged to create an account and log in; however, it is not mandatory")
+* [ Log in](/w/index.php?title=Special:UserLogin&returnto=Elon+Musk "You're encouraged to log in; however, it's not mandatory. [o]") 
+
+## Contents
+
+move to sidebar hide
+
+* [ (Top) ](#)
+* [ 1 Early life ](#Early%5Flife) Toggle Early life subsection
+   * [ 1.1 Education ](#Education)
+* [ 2 Business career ](#Business%5Fcareer) Toggle Business career subsection
+   * [ 2.1 Zip2 ](#Zip2)
+   * [ 2.2 X.com and PayPal ](#X.com%5Fand%5FPayPal)
+   * [ 2.3 SpaceX ](#SpaceX)
+         * [ 2.3.1 Starlink ](#Starlink)
+   * [ 2.4 Tesla ](#Tesla)
+         * [ 2.4.1 SolarCity and Tesla Energy ](#SolarCity%5Fand%5FTesla%5FEnergy)
+   * [ 2.5 Neuralink ](#Neuralink)
+   * [ 2.6 The Boring Company ](#The%5FBoring%5FCompany)
+   * [ 2.7 X Corp. ](#X%5FCorp.)
+* [ 3 Other activities ](#Other%5Factivities) Toggle Other activities subsection
+   * [ 3.1 Hyperloop ](#Hyperloop)
+   * [ 3.2 OpenAI and xAI ](#OpenAI%5Fand%5FxAI)
+   * [ 3.3 Private jet ](#Private%5Fjet)
+* [ 4 Politics ](#Politics) Toggle Politics subsection
+   * [ 4.1 Salute at Trump's second inauguration ](#Salute%5Fat%5FTrump's%5Fsecond%5Finauguration)
+   * [ 4.2 Department of Government Efficiency ](#Department%5Fof%5FGovernment%5FEfficiency)
+   * [ 4.3 Feud with Donald Trump ](#Feud%5Fwith%5FDonald%5FTrump)
+* [ 5 Views ](#Views) Toggle Views subsection
+   * [ 5.1 International relations ](#International%5Frelations)
+* [ 6 Legal affairs ](#Legal%5Faffairs)
+* [ 7 Personal life ](#Personal%5Flife) Toggle Personal life subsection
+   * [ 7.1 Relationships and children ](#Relationships%5Fand%5Fchildren)
+* [ 8 Wealth ](#Wealth) Toggle Wealth subsection
+   * [ 8.1 Musk Foundation ](#Musk%5FFoundation)
+* [ 9 Public image ](#Public%5Fimage) Toggle Public image subsection
+   * [ 9.1 Accolades ](#Accolades)
+* [ 10 Notes ](#Notes)
+* [ 11 References ](#References)
+* [ 12 Works cited ](#Works%5Fcited)
+* [ 13 Further reading ](#Further%5Freading)
+* [ 14 External links ](#External%5Flinks)
+
+Toggle the table of contents
+
+# Elon Musk
+
+155 languages
+
+* [Afrikaans](https://af.wikipedia.org/wiki/Elon%5FMusk "Elon Musk – Afrikaans")
+* [አማርኛ](https://am.wikipedia.org/wiki/%E1%8A%A2%E1%88%8E%E1%8A%95%5F%E1%88%9B%E1%88%B5%E1%8A%AD "ኢሎን ማስክ – Amharic")
+* [Ænglisc](https://ang.wikipedia.org/wiki/Elon%5FMusk "Elon Musk – Old English")
+* [العربية](https://ar.wikipedia.org/wiki/%D8%A5%D9%8A%D9%84%D9%88%D9%86%5F%D9%85%D8%A7%D8%B3%D9%83 "إيلون ماسك – Arabic")
+* [Aragonés](https://an.wikipedia.org/wiki/Elon%5FMusk "Elon Musk – Aragonese")
+* [Արեւմտահայերէն](https://hyw.wikipedia.org/wiki/%D4%BB%D5%AC%D5%A1%D5%B6%5F%D5%84%D5%A1%D5%BD%D6%84 "Իլան Մասք – Western Armenian")
+* [অসমীয়া](https://as.wikipedia.org/wiki/%E0%A6%87%E0%A6%B2%E0%A6%A
+
+🤖: 
+    Calling `add_user` with args: {'name': 'Arkadiy', 'surname': 'Musk', 'email': 'arkadiy.musk@example.com', 'about_me': "Inspired by Elon Musk's achievements in technology and innovation.", 'gender': 'male', 'company': 'Tesla, SpaceX, Neuralink, The Boring Company', 'salary': 0}
+    ⚙️  Raw content: [TextContent(type='text', text='User successfully added: {"id":1110,"name":"Arkadiy","surname":"Musk","email":"aarkadiy.musk@example.com","phone":null,"date_of_birth":null,"address":null,"gender":"male","company":"Tesla, SpaceX, Neuralink, The Boring Company","salary":0.0,"about_me":"Inspired by Elon Musk\'s achievements in technology and innovation.","credit_card":null,"created_at":"2025-11-26T12:45:03.926441"}', annotations=None, meta=None)]
+
+🤖: The user profile for "Arkadiy Musk" has been successfully added with the following details:
+
+- **User ID:** 1110
+- **Name:** Arkadiy Musk
+- **Email:** arkadiy.musk@example.com
+- **Gender:** Male
+- **Company:** Tesla, SpaceX, Neuralink, The Boring Company
+- **Salary:** 0.0
+- **About Me:** Inspired by Elon Musk's achievements in technology and innovation.
+
+Let me know if you need any further assistance!
+
+
+> Find users named Arkadiy.
+🤖: 
+    Calling `search_users` with args: {'name': 'Arkadiy'}
+    ⚙️  Raw content: [TextContent(type='text',, text="```\n  id: 1110\n  name: Arkadiy\n  surname: Musk\n  email: arkadiy.musk@example.com\n  phone: None\n  date_of_birth: None\n  address: None\n  gender: male\n  company: Tesla, SpaceX, Neuralink, The Boring Company\n  salary: 0.0\n  about_me: Inspired by Elon Musk's achievements in technology and innovation.\n  credit_card: None\n  created_at: 2025-11-26T12:45:03.926441\n```\n\n", annotations=None, meta=None)]
+
+🤖: Here is the user named "Arkadiy" found in the system:
+
+- **User ID:** 1110
+- **Name:** Arkadiy Musk
+- **Email:** arkadiy.musk@example.com
+- **Phone:** None
+- **Date of Birth:** None
+- **Address:** None
+- **Gender:** Male
+- **Company:** Tesla, SpaceX, Neuralink, The Boring Company
+- **Salary:** 0.0
+- **About Me:** Inspired by Elon Musk's achievements in technology and innovation.
+- **Credit Card:** None
+- **Created At:** 2025-11-26T12:45:03.926441  
+
+Let me know if you need further details or assistance!
+
+Get user id by id 1110
+🤖: 
+    Calling `get_user_by_id` with args: {'id': 1110}
+    ⚙️  Raw content: [TextContent(type='text',, text="```\n  id: 1110\n  name: Arkadiy\n  surname: Musk\n  email: arkadiy.musk@example.com\n  phone: None\n  date_of_birth: None\n  address: None\n  gender: male\n  company: Tesla, SpaceX, Neuralink, The Boring Company\n  salary: 0.0\n  about_me: Inspired by Elon Musk's achievements in technology and innovation.\n  credit_card: None\n  created_at: 2025-11-26T12:45:03.926441\n```\n", annotations=None, meta=None)]
+
+🤖: Here are the details for the user with ID 1110:
+
+- **Email:** arkadiy.musk@example.com
+- **Phone:** None
+- **Date of Birth:** None
+- **Address:** None
+- **Gender:** Male
+- **Company:** Tesla, SpaceX, Neuralink, The Boring Company
+- **Salary:** 0.0
+- **About Me:** Inspired by Elon Musk's achievements in technology and innovation.
+- **Credit Card:** None
+- **Created At:** 2025-11-26T12:45:03.926441
+
+Let me know if you need further assistance!
+
+Search user id 1110
+🤖: 
+    Calling `get_user_by_id` with args: {'id': 1110}
+    ⚙️  Raw content: [TextContent(type='text', text="```\n  id: 1110\n  name: Arkadiy\n  surname: Musk\n  email: arkadiy.musk@examplee.com\n  phone: None\n  date_of_birth: None\n  address: None\n  gender: male\n  company: Tesla, SpaceX, Neuralink, The Boring Company\n  salary: 0.0\n  about_me: Inspired by Elon Musk's achievements in technology and innovation.\n  credit_card: None\n  created_at: 2025-11-26T12:45:03.926441\n```\n", annotations=None, meta=None)]
+
+🤖: Here are the details for the user with ID 1110:
+
+- **User ID:** 1110
+- **Name:** Arkadiy Musk
+- **Email:** arkadiy.musk@example.com
+- **Phone:** None
+- **Date of Birth:** None
+- **Address:** None
+- **Gender:** Male
+- **Company:** Tesla, SpaceX, Neuralink, The Boring Company
+- **Salary:** 0.0
+- **About Me:** Inspired by Elon Musk's achievements in technology and innovation.
+- **Credit Card:** None
+- **Created At:** 2025-11-26T12:45:03.926441
+
+Let me know if you need further assistance!
+
+Update user with user id 1110 email to arkadiy.new@example.com.
+🤖: The user with ID 1110 has been successfully updated. Here are the updated details:
+
+- **User ID:** 1110
+- **Name:** Arkadiy Musk
+- **Email:** arkadiy.new@example.com
+- **Phone:** None
+- **Date of Birth:** None
+- **Address:** None
+- **Gender:** Male
+- **Company:** Tesla, SpaceX, Neuralink, The Boring Company
+- **Salary:** 0.0
+- **About Me:** Inspired by Elon Musk's achievements in technology and innovation.
+- **Credit Card:** None
+- **Created At:** 2025-11-26T12:45:03.926441
+
+Let me know if you need further assistance!
+
+> Delete user profile with email: arkadiy.new@
+t_card: None\n  created_at: 2025-11-26T12:45:03.926441\n```\n\n", annotations=None, meta=None)]
+
+🤖:
+    Calling `delete_user` with args: {'id': 1110}
+    ⚙️  Raw content: [TextContent(type='text', text='User successfully deleted', annotations=None, meta=None)]
+
+🤖: The user profile with the email "arkadiy.new@example.com" has been successfully deleted. Let me know if you need further assistance!
+
+
+Find user id 1110 and list the user profile.
+🤖: 
+    Calling `get_user_by_id` with args: {'id': 1110}
+    ⚙️  Raw content: [TextContent(type='text', text='Tool execution error: HTTP 404: {"detail":"User not found"}', annotations=None, meta=None)]
+
+🤖: The user with ID 1110 no longer exists in the system. It appears the profile has been deleted. Let me know if you need assistance with anything else!
+
+
+---
+
+Task 7:
+## Final Scenario – Arkadiy Dobkin presence check:
+0. Ask: “Check if Arkadiy Dobkin is present as a user, if not then search info about him in the web and add him.”
+1. Observe agent behavior across multiple steps (search, optional web fetch via fetch MCP, add_user call).
+
+
+Task 7 Output:
+:
+    Calling `fetch` with {'url': 'https://en.wikipedia.org/wiki/Arkadiy_Dobkin'}
+    ⚙️: ---
+image: https://upload.wikimedia.org/wikipedia/en/d/d4/Ark_Dobkin%2C_EPAM_SEC_Conference%2C_2016.jpg
+title: Arkadiy Dobkin - Wikipedia
+---
+
+[Jump to content](#bodyContent)
+
+Main menu
+
+Main menu
+
+move to sidebar hide
+
+ Navigation
+
+* [Main page](/wiki/Main%5FPage "Visit the main page [z]")
+* [Contents](/wiki/Wikipedia:Contents "Guides to browsing Wikipedia")
+* [Current events](/wiki/Portal:Current%5Fevents "Articles related to current events")
+* [Random article](/wiki/Special:Random "Visit a randomly selected article [x]")
+* [About Wikipedia](/wiki/Wikipedia:About "Learn about Wikipedia and how it works")
+* [Contact us](//en.wikipedia.org/wiki/Wikipedia:Contact%5Fus "How to contact Wikipedia")
+
+ Contribute
+
+* [Help](/wiki/Help:Contents "Guidance on how to use and edit Wikipedia")
+* [Learn to edit](/wiki/Help:Introduction "Learn how to edit Wikipedia")
+* [Community portal](/wiki/Wikipedia:Community%5Fportal "The hub for editors")
+* [Recent changes](/wiki/Special:RecentChanges "A list of recent changes to Wikipedia [r]")
+* [Upload file](/wiki/Wikipedia:File%5Fupload%5Fwizard "Add images or other media for use on Wikipedia")
+* [Special pages](/wiki/Special:SpecialPages)
+
+[ ![](/static/images/icons/wikipedia.png) ![Wikipedia](/static/images/mobile/copyright/wikipedia-wordmark-en.svg) ![The Free Encyclopedia](/static/images/mobile/copyright/wikipedia-tagline-en.svg) ](/wiki/Main%5FPage)
+
+[ Search ](/wiki/Special:Search "Search Wikipedia [f]")
+
+Search
+
+Appearance
+
+* [Donate](https://donate.wikimedia.org/?wmf%5Fsource=donate&wmf%5Fmedium=sidebar&wmf%5Fcampaign=en.wikipedia.org&uselang=en)
+* [Create account](/w/index.php?title=Special:CreateAccount&returnto=Arkadiy+Dobkin "You are encouraged to create an account and log in; however, it is not mandatory")
+* [Log in](/w/index.php?title=Special:UserLogin&returnto=Arkadiy+Dobkin "You're encouraged to log in; however, it's not mandatory. [o]")
+
+Personal tools
+
+* [Donate](https://donate.wikimedia.org/?wmf%5Fsource=donate&wmf%5Fmedium=sidebar&wmf%5Fcampaign=en.wikipedia.org&uselang=en)
+* [ Create account](/w/index.php?title=Special:CreateAccount&returnto=Arkadiy+Dobkin "You are encouraged to create an account and log in; however, it is not mandatory")
+* [ Log in](/w/index.php?title=Special:UserLogin&returnto=Arkadiy+Dobkin "You're encouraged to log in; however, it's not mandatory. [o]")
+
+## Contents
+
+move to sidebar hide
+
+* [ (Top) ](#)
+* [ 1 Biography ](#Biography)
+* [ 2 EPAM Systems ](#EPAM%5FSystems)
+* [ 3 Global Industry Impact ](#Global%5FIndustry%5FImpact) Toggle Global Industry Impact subsection
+   * [ 3.1 Digital Product Engineering Segment ](#Digital%5FProduct%5FEngineering%5FSegment)
+   * [ 3.2 Central and Eastern Europe and Central Western Asia Talent Impact ](#Central%5Fand%5FEastern%5FEurope%5Fand%5FCentral%5FWestern%5FAsia%5FTalent%5FImpact)
+* [ 4 Crisis Management and Resilience ](#Crisis%5FManagement%5Fand%5FResilience)
+* [ 5 Recognition ](#Recognition)
+* [ 6 Controversies ](#Controversies) Toggle Controversies subsection
+   * [ 6.1 Mass protests in Belarus (2020–2021) ](#Mass%5Fprotests%5Fin%5FBelarus%5F%282020–2021%29)
+   * [ 6.2 Public Statements and Reaction to the 2022 Russian Invasion of Ukraine ](#Public%5FStatements%5Fand%5FReaction%5Fto%5Fthe%5F2022%5FRussian%5FInvasion%5Fof%5FUkraine)
+* [ 7 References ](#References)
+
+Toggle the table of contents
+
+# Arkadiy Dobkin
+
+2 languages
+
+* [Беларуская](https://be.wikipedia.org/wiki/%D0%90%D1%80%D0%BA%D0%B0%D0%B4%D0%B7%D1%8C%5F%D0%9C%D1%96%D1%85%D0%B0%D0%B9%D0%BB%D0%B0%D0%B2%D1%96%D1%87%5F%D0%94%D0%BE%D0%B1%D0%BA%D1%96%D0%BD "Аркадзь Міхайлавіч Добкін – Belarusian")
+* [Русский](https://ru.wikipedia.org/wiki/%D0%94%D0%BE%D0%B1%D0%BA%D0%B8%D0%BD,%5F%D0%90%D1%80%D0%BA%D0%B0%D0%B4%D0%B8%D0%B9%5F%D0%9C%D0%B8%D1%85%D0%B0%D0%B9%D0%BB%D0%BE%D0%B2%D0%B8%D1%87 "Добкин, Аркадий Михайлович – Russian")
+
+[Edit links](https://www.wikidata.org/wiki/Special:EntityPage/Q4163366#sitelinks-wikipedia "Edit interlanguage links")
+
+* [Article](/wiki/Arkadiy%5FDobkin "View the content page [c]")
+* [Talk](/wiki/Talk:Arkadiy%5FDobkin "Discuss improvements to the content page [t]")
+
+English
+
+* [Read](/wiki/Arkadiy%5FDobkin)
+* [Edit](/w/index.php?title=Arkadiy%5FDobkin&action=edit "Edit this page [e]")
+* [View history](/w/index.php?title=Arkadiy%5FDobkin&action=history "Past revisions of this page [h]")
+
+Tools
+
+Tools
+
+move to sidebar hide
+
+ Actions
+
+* [Read](/wiki/Arkadiy%5FDobkin)
+* [Edit](/w/index.php?title=Arkadiy%5FDobkin&action=edit "Edit this page [e]")
+* [View history](/w/index.php?title=Arkadiy%5FDobkin&action=history)
+
+ General
+
+* [What links here](/wiki/Special:WhatLinksHere/Arkadiy%5FDobkin "List of all English Wikipedia pages containing links to this page [j]")
+* [Related changes](/wiki/Special:RecentChangesLinked/Arkadiy%5FDobkin "Recent changes in pages linked from this page [k]")
+* [Upload file](//en.wikipedia.org/wiki/Wikipedia:File%5FUpload%5FWizard "Upload files [u]")
+* [Permanent link](/w/index.
+
+🤖: 
+    Calling `add_user` with args: {'name': 'Arkadiy', 'surname': 'Dobkin', 'email': 'arkadiy.dobkin@epam.com', 'about_me': 'Arkadiy Dobkin is the co-founder and CEO of EPAM Systems, a leading global provider of digital platform engineering and software development services.', 'company': 'EPAM Systems'}
+    ⚙️  Raw content: [TextContent(type='text', text='User successfully added: {"id":1118,"name":"Arkadiy","surname":"Dobkin","email":"arkadiy.dobkin@epam.comm","phone":null,"date_of_birth":null,"address":null,"gender":null,"company":"EPAM Systems","salary":null,"about_me":"Arkadiy Dobkin is the co-founder and CEO of EPAM Systems, a leading global provider of digital platform engineering and software development services.","credit_card":null,"created_at":"2025-11-26T12:51:57.173558"}', annotations=None, meta=None)]
+
+🤖: Arkadiy Dobkin was not present in the system, so I added him successfully. Here are his details:
+
+- **Name:** Arkadiy Dobkin
+- **Surname:** Dobkin
+- **Email:** arkadiy.dobkin@epam.com
+- **About Me:** Arkadiy Dobkin is the co-founder and CEO of EPAM Systems, a leading global provider of digital platform engineering and software development services.
+- **Company:** EPAM Systems
+
+Let me know if you need further assistance!
